@@ -13,5 +13,9 @@ public class DesignationRequestDTO {
     private String designationName;
 
     @NotNull(message = "Level is required")
-    private Integer level;
+    private Integer level = 1;
+
+    // Optional: department this designation belongs to
+    private Long departmentId;
+
 }

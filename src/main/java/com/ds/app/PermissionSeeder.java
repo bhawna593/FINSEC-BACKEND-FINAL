@@ -30,6 +30,7 @@ public class PermissionSeeder implements ApplicationRunner {
         seedPermission("MANAGE_LEAVE_TYPE");
         seedPermission("APPLY_LEAVE");
         seedPermission("APPROVE_LEAVE");
+        seedPermission("VIEW_COMPANY_DETAILS");
 
 
         // Assign defaults to any existing users who have no permissions yet
@@ -59,6 +60,7 @@ public class PermissionSeeder implements ApplicationRunner {
             case MANAGER  -> Set.of("APPLY_LEAVE", "APPROVE_LEAVE");
             case HR       -> Set.of("APPLY_LEAVE", "APPROVE_LEAVE", "MANAGE_LEAVE_TYPE");
             case ADMIN    -> Set.of("APPLY_LEAVE", "APPROVE_LEAVE", "MANAGE_LEAVE_TYPE");
+            case COMPANY_ADMIN -> Set.of("VIEW_COMPANY_DETAILS");
             default       -> Set.of();
         };
 

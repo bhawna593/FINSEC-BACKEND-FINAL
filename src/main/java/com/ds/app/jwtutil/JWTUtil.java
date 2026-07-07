@@ -56,6 +56,20 @@ public class JWTUtil {
                 .compact();
     }
 
+    /**
+     * Overloaded token generator that includes a role claim.
+     * Used for auto-login after registration where we want role in the token.
+     */
+    public String generateToken(String username, String role) {
+        return Jwts.builder()
+                .setSubject(username)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+                .signWith(key)
+                .compact();
+    }
+
     public boolean validateToken(String token, String username) {
         return (extractUsername(token).equals(username) && !isTokenExpired(token));
     }

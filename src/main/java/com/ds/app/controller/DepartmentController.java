@@ -34,26 +34,26 @@ public class DepartmentController {
 
 	    
 
-    @PreAuthorize("hasAuthority('HR')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('COMPANY_ADMIN')")
     @PostMapping("/department")
     public ResponseEntity<DepartmentResponseDTO> createDepartment(@Valid @RequestBody DepartmentRequestDTO req) {
         return new ResponseEntity<>(departmentService.create(req), HttpStatus.CREATED);
     }
 
-    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN') or hasAuthority('COMPANY_ADMIN')")
     @GetMapping("/department")
     public ResponseEntity<List<DepartmentResponseDTO>> getAllDepartments() {
         return ResponseEntity.ok(departmentService.getAll());
     }
 
-    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN') or hasAuthority('COMPANY_ADMIN')")
     @GetMapping("/department/{id}")
     public ResponseEntity<DepartmentResponseDTO> getDepartment(@PathVariable Long id) {
         return ResponseEntity.ok(departmentService.getById(id));
     }
     
  
-    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN') or hasAuthority('COMPANY_ADMIN')")
     @PatchMapping("/department/{id}/status")
     public ResponseEntity<DepartmentResponseDTO> updateDeptStatus(
             @PathVariable Long id,
@@ -62,13 +62,13 @@ public class DepartmentController {
     }
 
 
-    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('ADMIN') or hasAuthority('COMPANY_ADMIN')")
     @GetMapping("/department/company/{companyId}")
     public ResponseEntity<List<DepartmentResponseDTO>> getDeptsByCompany(@PathVariable Long companyId) {
         return ResponseEntity.ok(departmentService.getByCompany(companyId));
     }
 
-    @PreAuthorize("hasAuthority('HR')")
+    @PreAuthorize("hasAuthority('HR') or hasAuthority('COMPANY_ADMIN')")
     @PutMapping("/department/{id}")
     public ResponseEntity<DepartmentResponseDTO> updateDepartment(@PathVariable Long id,
                                                         @Valid @RequestBody DepartmentRequestDTO req) {

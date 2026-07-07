@@ -3,6 +3,7 @@ package com.ds.app.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
 import lombok.Data;
 
 @Data
@@ -21,5 +22,8 @@ public class CompanyRequestDTO {
     @Pattern(regexp = "ACTIVE|INACTIVE",
              message = "Status must be ACTIVE or INACTIVE")
     private String status = "ACTIVE";
+
+    @Email(message = "Valid admin email is required")
+    private String adminEmail;
 }
 

@@ -44,6 +44,7 @@ public class SecurityConfig{
 	                .requestMatchers("/finsecure/public/**").permitAll()
 	                .requestMatchers("/finsecure/admin/**").hasAuthority("ADMIN")
 	                .requestMatchers("/finsecure/hr/**").hasAnyAuthority("HR","ADMIN","MANAGER","EMPLOYEE")
+					.requestMatchers("/finsecure/company-admin/**").hasAuthority("COMPANY_ADMIN")
 	                //if any other role then 403 forbidden immediately
 	                .requestMatchers("/finsecure/finance/**").hasAuthority("FINANCE")
 	                .requestMatchers("/finsecure/system/**").hasAuthority("SYSTEM")

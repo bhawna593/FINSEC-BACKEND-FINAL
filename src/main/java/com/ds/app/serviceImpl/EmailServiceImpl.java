@@ -83,6 +83,31 @@ public class EmailServiceImpl implements EmailService{
         );
     }
 
+    @Override
+    public void sendInvitationEmail(String recipientEmail, String companyName, String invitationLink) {
+        send(recipientEmail,
+             "FinSecure — Company Admin Registration Invitation",
+             "Hello,\n\n"
+             + "You have been invited to become a Company Admin for " + companyName + " on FinSecure.\n\n"
+             + "Please click the link below to complete your registration:\n"
+             + invitationLink + "\n\n"
+            + "This link will expire in 24 hours.\n\n"
+             + "If you did not request this invitation, please ignore this email.\n\n"
+             + "Regards,\nFinSecure HR Team"
+        );
+    }
+
+    @Override
+    public void sendRegistrationConfirmationEmail(String recipientEmail, String username, String companyName) {
+        send(recipientEmail,
+             "FinSecure — Registration Successful",
+             "Welcome " + username + ",\n\n"
+             + "Your registration as Company Admin for " + companyName + " has been completed successfully!\n\n"
+             + "You can now log in to your FinSecure account using your credentials.\n\n"
+             + "If you have any questions, please contact our support team.\n\n"
+             + "Regards,\nFinSecure HR Team"
+        );
+    }
 
 }
 

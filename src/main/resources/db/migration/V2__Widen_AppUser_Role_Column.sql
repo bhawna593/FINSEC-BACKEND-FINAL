@@ -1,0 +1,2 @@
+ALTER TABLE app_user
+    MODIFY COLUMN role VARCHAR(30) NOT NULL;

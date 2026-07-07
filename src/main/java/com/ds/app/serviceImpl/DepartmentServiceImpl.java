@@ -58,7 +58,7 @@ public class DepartmentServiceImpl  implements DepartmentService{
         if (req.getName()      != null) dept.setName(req.getName());
         if (req.getCode()      != null) dept.setCode(req.getCode());
         if (req.getStatus()    != null) dept.setStatus(req.getStatus());
-        if (req.getCompanyId() != null) dept.setCompany(companyService.findOrThrow(req.getCompanyId()));
+       // if (req.getCompany != null) dept.setCompany(companyService.findOrThrow(req.getCompanyId()));
         return toResponse(departmentRepo.save(dept));
     }
 

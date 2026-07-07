@@ -3,15 +3,21 @@ package com.ds.app.serviceImpl;
 
 import com.ds.app.dto.request.CompanyRequestDTO;
 import com.ds.app.dto.response.CompanyResponseDTO;
+import com.ds.app.dto.response.CompanyWithAdminResponseDTO;
 import com.ds.app.entity.Company;
+import com.ds.app.entity.Invitation;
 import com.ds.app.exception.HrDuplicateResourceException;
 import com.ds.app.exception.HrException;
 import com.ds.app.exception.HrResourceNotFoundException;
 import com.ds.app.repository.CompanyRepository;
 import com.ds.app.service.CompanyService;
+import com.ds.app.service.InvitationService;
+import com.ds.app.service.EmailService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,6 +26,10 @@ import java.util.stream.Collectors;
 public class CompanyServiceImpl implements CompanyService {
 
     @Autowired private CompanyRepository companyRepo;
+    @Autowired private InvitationService invitationService;
+    @Autowired private EmailService emailService;
+    @Value("${finsecure.frontend.url:http://localhost:5177}")
+    private String frontendUrl;
 
     
     //  entity → response DTO---------
@@ -34,12 +44,19 @@ public class CompanyServiceImpl implements CompanyService {
         return res;
     }
 
-    // -- create-------------------
+    /**
+     * Create a company and invite its admin in one request.
+     * Used only by authenticated HR/Admin flows.
+     */
     @Override
-    public CompanyResponseDTO create(CompanyRequestDTO req) {
+    @Transactional
+    public CompanyWithAdminResponseDTO createCompanyAndInviteAdmin(CompanyRequestDTO req, Long hrUserId) {
         if (companyRepo.existsByCode(req.getCode()))
             throw new HrDuplicateResourceException("Company","Code",req.getCode());
 
+     
+
+        // Create company
         Company company = new Company();
         company.setName(req.getName());
         company.setCode(req.getCode());
@@ -47,7 +64,40 @@ public class CompanyServiceImpl implements CompanyService {
                 ? req.getRestrictsInvestment() : false);
         company.setStatus(req.getStatus() != null ? req.getStatus() : "ACTIVE");
 
-        return toResponse(companyRepo.save(company));
+        Company savedCompany = companyRepo.save(company);
+
+        // Generate invitation for company admin
+        Invitation invitation = invitationService.generateInvitation(
+            savedCompany.getId(),
+            req.getAdminEmail(),
+            hrUserId
+        );
+
+        // Send invitation email using configurable frontend URL
+        String invitationLink = frontendUrl + "/accept-invite/" + invitation.getToken();
+        emailService.sendInvitationEmail(
+            invitation.getEmail(),
+            savedCompany.getName(),
+            invitationLink
+        );
+
+        // Build combined response
+        CompanyWithAdminResponseDTO response = new CompanyWithAdminResponseDTO();
+        response.setCompanyId(savedCompany.getId());
+        response.setCompanyName(savedCompany.getName());
+        response.setCompanyCode(savedCompany.getCode());
+        response.setRestrictsInvestment(savedCompany.getRestrictsInvestment());
+        response.setCompanyStatus(savedCompany.getStatus());
+        
+        response.setAdminEmail(req.getAdminEmail());
+      
+        response.setInvitationToken(invitation.getToken());
+        response.setInvitationExpiresAt(invitation.getExpiresAt());
+        
+        response.setHasInvitation(true);
+        response.setMessage("Company and admin invitation created successfully. Email sent to " + req.getAdminEmail());
+
+        return response;
     }
 
     //update-----------------

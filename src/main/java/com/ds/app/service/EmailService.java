@@ -11,4 +11,9 @@ public interface EmailService {
     void sendAppraisalEmail(String to, String name, Double newSalary);
 
     void sendStaleEscalationAlert(String to, Long escalationId, String targetName, String targetEmail, long daysOpen);
+
+    // Company Admin Registration Methods
+    void sendInvitationEmail(String recipientEmail, String companyName, String invitationLink);
+
+    void sendRegistrationConfirmationEmail(String recipientEmail, String username, String companyName);
 }
